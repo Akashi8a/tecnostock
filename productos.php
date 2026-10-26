@@ -157,30 +157,59 @@ $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
     <!-- Controles de Accesibilidad -->
-    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
-        <button id="btnAccesibilidad" class="btn btn-dark shadow">Aumentar Texto</button>
+    <div class="position-fixed bottom-0 end-0 p-3 d-flex flex-column gap-2" style="z-index: 1050;">
+        <div class="btn-group shadow">
+            <button id="btnDisminuir" class="btn btn-dark" title="Disminuir texto">A-</button>
+            <button id="btnNormal" class="btn btn-secondary" title="Texto normal">A</button>
+            <button id="btnAumentar" class="btn btn-dark" title="Aumentar texto">A+</button>
+        </div>
+        <button id="btnVoz" class="btn btn-info shadow fw-bold">Activar Voz</button>
     </div>
 
     <script>
-        // 1. Alternar tamaño de letra
-        let textoAumentado = false;
-        document.getElementById('btnAccesibilidad').addEventListener('click', function() {
-            textoAumentado = !textoAumentado;
-            document.body.style.fontSize = textoAumentado ? '1.25rem' : '1rem';
-            this.innerText = textoAumentado ? 'Texto Normal' : 'Aumentar Texto';
+        // 1. Control manual y gradual del tamaño de texto
+        let fontSize = 1; // Tamaño base en rem
+
+        document.getElementById('btnAumentar').addEventListener('click', () => {
+            fontSize += 0.1;
+            document.body.style.fontSize = fontSize + 'rem';
         });
 
-        // 2. Lector de voz automático al usar teclado o hacer clic
+        document.getElementById('btnDisminuir').addEventListener('click', () => {
+            if (fontSize > 0.7) { // Límite para que no desaparezca el texto
+                fontSize -= 0.1;
+                document.body.style.fontSize = fontSize + 'rem';
+            }
+        });
+
+        document.getElementById('btnNormal').addEventListener('click', () => {
+            fontSize = 1;
+            document.body.style.fontSize = fontSize + 'rem';
+        });
+
+        // 2. Lector de voz activable/desactivable
+        let vozActivada = false;
+        const btnVoz = document.getElementById('btnVoz');
         const lector = new SpeechSynthesisUtterance();
-        lector.lang = 'es-ES'; // Configurado en español
-        
+        lector.lang = 'es-ES';
+
+        btnVoz.addEventListener('click', () => {
+            vozActivada = !vozActivada;
+            btnVoz.innerText = vozActivada ? 'Desactivar Voz' : 'Activar Voz';
+            btnVoz.classList.toggle('btn-info');
+            btnVoz.classList.toggle('btn-warning');
+            window.speechSynthesis.cancel(); // Detener audios en curso
+        });
+
         document.querySelectorAll('a, button, input, select').forEach(elemento => {
             elemento.addEventListener('focus', () => {
-                let textoParaLeer = elemento.innerText || elemento.value || elemento.placeholder || elemento.name || 'Elemento interactivo';
-                if (textoParaLeer.trim() !== '') {
-                    window.speechSynthesis.cancel(); // Detiene audios anteriores
-                    lector.text = textoParaLeer;
-                    window.speechSynthesis.speak(lector);
+                if (vozActivada) {
+                    let textoParaLeer = elemento.innerText || elemento.value || elemento.placeholder || elemento.name || 'Elemento interactivo';
+                    if (textoParaLeer.trim() !== '') {
+                        window.speechSynthesis.cancel();
+                        lector.text = textoParaLeer;
+                        window.speechSynthesis.speak(lector);
+                    }
                 }
             });
         });
