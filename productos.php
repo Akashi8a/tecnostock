@@ -9,7 +9,6 @@ if (!isset($_SESSION['id_usuario'])) {
 
 $mensaje = '';
 
-// Registro de nuevos productos
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['registrar'])) {
     $codigo = trim($_POST['codigo']);
     $nombre = trim($_POST['nombre']);
@@ -28,12 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['registrar'])) {
         ]);
         $mensaje = "<div class='alert alert-success'>Producto registrado correctamente.</div>";
     } catch (PDOException $e) {
-        $mensaje = "<div class='alert alert-danger'>Error: Es posible que el código ya exista. Verifica los datos.</div>";
+        $mensaje = "<div class='alert alert-danger'>Error: Es posible que el código ya exista.</div>";
     }
 }
 
-// Consultar productos registrados
-$stmtListado = $conexion->query("SELECT p.*, c.nombre AS categoria FROM producto p JOIN categoria c ON p.id_categoria = c.id_categoria WHERE p.estado = 1");
+// Se elimina el filtro WHERE p.estado = 1 para poder ver los productos inactivos
+$stmtListado = $conexion->query("SELECT p.*, c.nombre AS categoria FROM producto p JOIN categoria c ON p.id_categoria = c.id_categoria ORDER BY p.estado DESC, p.id_producto DESC");
 $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
@@ -56,7 +55,6 @@ $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
         <h2 class="mb-4">Gestión de Productos</h2>
         <?= $mensaje ?>
 
-        <!-- Formulario de Registro -->
         <div class="card mb-4 shadow-sm">
             <div class="card-body">
                 <h5 class="card-title">Nuevo Producto</h5>
@@ -84,30 +82,39 @@ $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
 
-        <!-- Listado de Productos -->
         <div class="card shadow-sm">
             <div class="card-body table-responsive">
                 <h5 class="card-title">Catálogo Actual</h5>
-                <table class="table table-hover">
+                <table class="table table-hover align-middle">
                     <thead>
                         <tr>
                             <th>Código</th>
                             <th>Nombre</th>
                             <th>Categoría</th>
                             <th>Precio</th>
-                            <th>Stock Actual</th>
-                            <th>Min.</th>
+                            <th>Stock</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach($productos as $prod): ?>
-                        <tr class="<?= $prod['stock_actual'] < $prod['stock_minimo'] ? 'table-warning' : '' ?>">
+                        <tr class="<?= $prod['stock_actual'] < $prod['stock_minimo'] && $prod['estado'] == 1 ? 'table-warning' : '' ?> <?= $prod['estado'] == 0 ? 'text-muted' : '' ?>">
                             <td><?= htmlspecialchars($prod['codigo']) ?></td>
                             <td><?= htmlspecialchars($prod['nombre']) ?></td>
                             <td><?= htmlspecialchars($prod['categoria']) ?></td>
                             <td>$<?= number_format($prod['precio'], 0, ',', '.') ?></td>
-                            <td><?= $prod['stock_actual'] ?></td>
-                            <td><?= $prod['stock_minimo'] ?></td>
+                            <td><?= $prod['stock_actual'] ?> / <small><?= $prod['stock_minimo'] ?></small></td>
+                            <td>
+                                <?= $prod['estado'] == 1 ? '<span class="badge bg-success">Activo</span>' : '<span class="badge bg-secondary">Inactivo</span>' ?>
+                            </td>
+                            <td>
+                                <?php if($prod['estado'] == 1): ?>
+                                    <a href="estado_producto.php?id=<?= $prod['id_producto'] ?>&estado=0" class="btn btn-warning btn-sm">Desactivar</a>
+                                <?php else: ?>
+                                    <a href="estado_producto.php?id=<?= $prod['id_producto'] ?>&estado=1" class="btn btn-success btn-sm">Activar</a>
+                                <?php endif; ?>
+                            </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>
