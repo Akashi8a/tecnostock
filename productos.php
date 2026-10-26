@@ -109,6 +109,10 @@ $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
                                 <?= $prod['estado'] == 1 ? '<span class="badge bg-success">Activo</span>' : '<span class="badge bg-secondary">Inactivo</span>' ?>
                             </td>
                             <td>
+                                <!-- Botón de Editar -->
+                                <a href="editar_producto.php?id=<?= $prod['id_producto'] ?>" class="btn btn-primary btn-sm me-1">Editar</a>
+                                
+                                <!-- Lógica de Activar/Desactivar que ya teníamos -->
                                 <?php if($prod['estado'] == 1): ?>
                                     <a href="estado_producto.php?id=<?= $prod['id_producto'] ?>&estado=0" class="btn btn-warning btn-sm">Desactivar</a>
                                 <?php else: ?>
