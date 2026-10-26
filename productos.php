@@ -31,8 +31,23 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['registrar'])) {
     }
 }
 
-// Se elimina el filtro WHERE p.estado = 1 para poder ver los productos inactivos
-$stmtListado = $conexion->query("SELECT p.*, c.nombre AS categoria FROM producto p JOIN categoria c ON p.id_categoria = c.id_categoria ORDER BY p.estado DESC, p.id_producto DESC");
+// Lógica de búsqueda
+$busqueda = isset($_GET['q']) ? trim($_GET['q']) : '';
+$sql = "SELECT p.*, c.nombre AS categoria FROM producto p JOIN categoria c ON p.id_categoria = c.id_categoria";
+
+if ($busqueda !== '') {
+    // Filtramos por código, nombre del producto o nombre de la categoría
+    $sql .= " WHERE p.codigo LIKE :q OR p.nombre LIKE :q OR c.nombre LIKE :q";
+}
+
+$sql .= " ORDER BY p.estado DESC, p.id_producto DESC";
+$stmtListado = $conexion->prepare($sql);
+
+if ($busqueda !== '') {
+    $stmtListado->execute([':q' => "%$busqueda%"]);
+} else {
+    $stmtListado->execute();
+}
 $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
@@ -84,7 +99,16 @@ $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
 
         <div class="card shadow-sm">
             <div class="card-body table-responsive">
-                <h5 class="card-title">Catálogo Actual</h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0">Catálogo Actual</h5>
+                    <form method="GET" action="" class="d-flex w-50">
+                        <input type="text" name="q" class="form-control me-2" placeholder="Buscar por código, nombre o categoría..." value="<?= htmlspecialchars($busqueda) ?>">
+                        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+                        <?php if($busqueda): ?>
+                            <a href="productos.php" class="btn btn-outline-secondary ms-2">Limpiar</a>
+                        <?php endif; ?>
+                    </form>
+                </div>
                 <table class="table table-hover align-middle">
                     <thead>
                         <tr>
