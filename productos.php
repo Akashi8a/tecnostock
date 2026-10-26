@@ -58,11 +58,17 @@ $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-    <nav class="navbar navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container">
             <a class="navbar-brand" href="dashboard.php">TecnoStock</a>
-            <a href="productos.php" class="nav-link text-white">Productos</a>
-            <a href="logout.php" class="btn btn-outline-light btn-sm ms-auto">Cerrar sesión</a>
+            <div class="navbar-nav me-auto">
+                <a class="nav-link text-white me-2" href="productos.php">Productos</a>
+                <a class="nav-link text-white" href="movimientos.php">Movimientos</a>
+            </div>
+            <div class="d-flex align-items-center">
+                <span class="text-white me-3">Hola, <?= htmlspecialchars($_SESSION['nombre'] ?? 'Usuario') ?></span>
+                <a href="logout.php" class="btn btn-outline-light btn-sm">Cerrar sesión</a>
+            </div>
         </div>
     </nav>
 
