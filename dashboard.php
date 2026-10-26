@@ -147,5 +147,34 @@ $ultimos_movimientos = $stmtMovimientos->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
     </div>
+    <!-- Controles de Accesibilidad -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+        <button id="btnAccesibilidad" class="btn btn-dark shadow">Aumentar Texto</button>
+    </div>
+
+    <script>
+        // 1. Alternar tamaño de letra
+        let textoAumentado = false;
+        document.getElementById('btnAccesibilidad').addEventListener('click', function() {
+            textoAumentado = !textoAumentado;
+            document.body.style.fontSize = textoAumentado ? '1.25rem' : '1rem';
+            this.innerText = textoAumentado ? 'Texto Normal' : 'Aumentar Texto';
+        });
+
+        // 2. Lector de voz automático al usar teclado o hacer clic
+        const lector = new SpeechSynthesisUtterance();
+        lector.lang = 'es-ES'; // Configurado en español
+        
+        document.querySelectorAll('a, button, input, select').forEach(elemento => {
+            elemento.addEventListener('focus', () => {
+                let textoParaLeer = elemento.innerText || elemento.value || elemento.placeholder || elemento.name || 'Elemento interactivo';
+                if (textoParaLeer.trim() !== '') {
+                    window.speechSynthesis.cancel(); // Detiene audios anteriores
+                    lector.text = textoParaLeer;
+                    window.speechSynthesis.speak(lector);
+                }
+            });
+        });
+    </script>
 </body>
 </html>
