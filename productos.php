@@ -156,6 +156,7 @@ $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
             </div>
         </div>
     </div>
+    
     <!-- Controles de Accesibilidad -->
     <div class="position-fixed bottom-0 end-0 p-3 d-flex flex-column gap-2" style="z-index: 1050;">
         <div class="btn-group shadow">
@@ -167,39 +168,59 @@ $productos = $stmtListado->fetchAll(PDO::FETCH_ASSOC);
     </div>
 
     <script>
-        // 1. Control manual y gradual del tamaño de texto
-        let fontSize = 1; // Tamaño base en rem
+        // 1. Recuperar preferencias guardadas en el navegador
+        let fontSize = parseFloat(localStorage.getItem('tamanoTexto')) || 1;
+        let vozActivada = localStorage.getItem('estadoVoz') === 'true';
 
+        const btnVoz = document.getElementById('btnVoz');
+        const lector = new SpeechSynthesisUtterance();
+        lector.lang = 'es-ES';
+
+        // 2. Aplicar preferencias al cargar la página
+        document.body.style.fontSize = fontSize + 'rem';
+        actualizarBotonVoz();
+
+        // 3. Controles de tamaño de texto
         document.getElementById('btnAumentar').addEventListener('click', () => {
             fontSize += 0.1;
-            document.body.style.fontSize = fontSize + 'rem';
+            guardarTamano();
         });
 
         document.getElementById('btnDisminuir').addEventListener('click', () => {
-            if (fontSize > 0.7) { // Límite para que no desaparezca el texto
+            if (fontSize > 0.7) {
                 fontSize -= 0.1;
-                document.body.style.fontSize = fontSize + 'rem';
+                guardarTamano();
             }
         });
 
         document.getElementById('btnNormal').addEventListener('click', () => {
             fontSize = 1;
-            document.body.style.fontSize = fontSize + 'rem';
+            guardarTamano();
         });
 
-        // 2. Lector de voz activable/desactivable
-        let vozActivada = false;
-        const btnVoz = document.getElementById('btnVoz');
-        const lector = new SpeechSynthesisUtterance();
-        lector.lang = 'es-ES';
+        function guardarTamano() {
+            document.body.style.fontSize = fontSize + 'rem';
+            localStorage.setItem('tamanoTexto', fontSize);
+        }
 
+        // 4. Control de voz
         btnVoz.addEventListener('click', () => {
             vozActivada = !vozActivada;
-            btnVoz.innerText = vozActivada ? 'Desactivar Voz' : 'Activar Voz';
-            btnVoz.classList.toggle('btn-info');
-            btnVoz.classList.toggle('btn-warning');
-            window.speechSynthesis.cancel(); // Detener audios en curso
+            localStorage.setItem('estadoVoz', vozActivada);
+            actualizarBotonVoz();
+            window.speechSynthesis.cancel();
         });
+
+        function actualizarBotonVoz() {
+            btnVoz.innerText = vozActivada ? 'Desactivar Voz' : 'Activar Voz';
+            if (vozActivada) {
+                btnVoz.classList.remove('btn-info');
+                btnVoz.classList.add('btn-warning');
+            } else {
+                btnVoz.classList.remove('btn-warning');
+                btnVoz.classList.add('btn-info');
+            }
+        }
 
         document.querySelectorAll('a, button, input, select').forEach(elemento => {
             elemento.addEventListener('focus', () => {
