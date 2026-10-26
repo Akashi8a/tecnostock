@@ -9,7 +9,7 @@ try {
     // Configurar PDO para que muestre los errores y podamos depurar fácilmente
     $conexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     
-     echo "Conexión exitosa"; // Descomenta esta línea para probar
+    // echo "Conexión exitosa"; // Descomenta esta línea para probar
 } catch (PDOException $e) {
     die("Error de conexión: " . $e->getMessage());
 }
